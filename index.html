@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b90020">
+<title>Nação Rubro-Negra - Emanuel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(120deg,#b90020,#171717);border-bottom:4px solid #ffd166}
+.escudo{font-size:45px}
+h1{margin:5px;font-size:clamp(25px,5vw,42px)}
+header p{color:#ffe1a0}
+main{max-width:1050px;margin:auto;padding:18px}
+.status{background:#24242c;border-radius:15px;padding:15px;text-align:center;margin-bottom:18px}
+.status strong{color:#ffd166}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#383842;border-radius:25px;padding:9px 15px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:#24242c;border:1px solid #444;border-radius:17px;padding:20px;cursor:pointer;transition:.2s}
+.card:hover{border-color:#ffd166;transform:translateY(-3px)}
+.card .emoji{font-size:38px}
+.card h2{margin:8px 0}
+.card p{color:#ccc;line-height:1.4}
+#game{display:none;background:#fff8ed;color:#171717;border-radius:18px;padding:20px;margin-top:20px;min-height:300px}
+#game h2{color:#b90020}
+button{border:0;border-radius:10px;padding:12px 16px;margin:5px 3px;background:#bd001f;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5}
+.dark{background:#292932}
+.gold{background:#e8b43d;color:#111}
+.question{font-size:21px;font-weight:bold;margin:20px 0}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.answers button{text-align:left;background:#292932}
+.feedback{font-weight:bold;margin:15px 0;min-height:25px}
+.result{font-size:25px;color:#b90020;font-weight:bold}
+.field{display:flex;gap:10px;flex-wrap:wrap}
+.pitch{height:220px;background:repeating-linear-gradient(0deg,#167b43 0 35px,#198a4c 35px 70px);border:4px solid white;border-radius:12px;position:relative;margin:15px 0;overflow:hidden}
+.goal{position:absolute;top:0;left:25%;width:50%;height:55px;border:4px solid white;border-top:0}
+.keeper{position:absolute;top:65px;left:calc(50% - 20px);font-size:40px}
+.ball{position:absolute;bottom:18px;left:calc(50% - 15px);font-size:30px;transition:.3s}
+input,select{padding:11px;border-radius:8px;border:1px solid #aaa;font-size:15px;max-width:100%}
+footer{text-align:center;padding:25px;color:#999;font-size:12px}
+@media(max-width:500px){main{padding:11px}#game{padding:14px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="escudo">🔴⚫</div>
+<h1>NAÇÃO RUBRO-NEGRA</h1>
+<p>O MUNDO DO EMANUEL</p>
+<strong>UMA PAIXÃO QUE NÃO TEM FIM!</strong>
+</header>
+
+<main>
+<div class="status">
+<h2>🏆 Bem-vindo, Emanuel!</h2>
+<p>Seu estádio particular está pronto!</p>
+<div class="stats">
+<div class="stat">⭐ Pontos: <strong id="points">0</strong></div>
+<div class="stat">🎮 Jogos: <strong id="played">0</strong></div>
+<div class="stat">🔥 Recorde: <strong id="record">0</strong></div>
+</div>
+</div>
+
+<div class="games" id="menu">
+<div class="card" onclick="start('quiz')">
+<div class="emoji">🧠</div><h2>Quiz Rubro-Negro</h2>
+<p>Responda perguntas sobre Flamengo e futebol.</p>
+</div>
+<div class="card" onclick="start('penalty')">
+<div class="emoji">⚽</div><h2>Craque dos Pênaltis</h2>
+<p>Enfrente o goleiro e marque seus gols.</p>
+</div>
+<div class="card" onclick="start('memory')">
+<div class="emoji">🃏</div><h2>Memória do Futebol</h2>
+<p>Encontre todos os pares de figuras.</p>
+</div>
+<div class="card" onclick="start('manager')">
+<div class="emoji">📋</div><h2>Desafio do Técnico</h2>
+<p>Monte seu time e escolha a estratégia.</p>
+</div>
+<div class="card" onclick="start('crossbar')">
+<div class="emoji">🎯</div><h2>Acerta o Travessão</h2>
+<p>Controle a força e acerte o alvo.</p>
+</div>
+<div class="card" onclick="start('guess')">
+<div class="emoji">🔎</div><h2>Quem sou eu?</h2>
+<p>Descubra os craques pelas pistas.</p>
+</div>
+</div>
+
+<section id="game">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 id="gameTitle">Jogo</h2>
+<button class="dark" onclick="back()">← Voltar</button>
+</div>
+<div id="content"></div>
+</section>
+</main>
+
+<footer>
+Feito com carinho para Emanuel! 🔴⚫<br>
+Aplicativo independente, não oficial do Clube de Regatas do Flamengo.
+</footer>
+
+<script>
+let points=0,played=0,record=0;
+const $=id=>document.getElementById(id);
+
+function update(){
+ $('points').textContent=points;
+ $('played').textContent=played;
+ $('record').textContent=record;
+}
+function finish(score){
+ points+=score;
+ played++;
+ record=Math.max(record,score);
+ update();
+}
+function start(name){
+ $('menu').style.display='none';
+ $('game').style.display='block';
+ $('content').innerHTML='';
+ ({
+ quiz,penalty,memory,manager,crossbar,guess
+ })[name]();
+ window.scrollTo(0,$('game').offsetTop-10);
+}
+function back(){
+ $('game').style.display='none';
+ $('menu').style.display='grid';
+ $('content').innerHTML='';
+}
+function setTitle(t){$('gameTitle').textContent=t}
+
+// 1 - QUIZ RUBRO-NEGRO
+function quiz(){
+ setTitle('🧠 Quiz Rubro-Negro');
+
+ let questions=[
+ ['Em que ano foi fundado o Flamengo?',['1895','1902','1912','1920'],0],
+ ['Quais são as cores tradicionais do Flamengo?',['Azul e branco','Verde e amarelo','Vermelho e preto','Preto e branco'],2],
+ ['Em qual cidade fica o Maracanã?',['São Paulo','Rio de Janeiro','Salvador','Curitiba'],1],
+ ['Quantos jogadores começam normalmente uma partida por equipe?',['9','10','11','12'],2],
+ ['Qual é o apelido de Arthur Antunes Coimbra?',['Dida','Zico','Júnior','Adílio'],1],
+ ['Como se chama marcar três gols em uma partida?',['Hat-trick','Trivela','Bicicleta','Carrinho'],0],
+ ['Qual cartão representa expulsão?',['Amarelo','Azul','Verde','Vermelho'],3],
+ ['Quanto dura uma partida normal sem acréscimos?',['60 minutos','80 minutos','90 minutos','120 minutos'],2],
+ ['Como se chama a cobrança feita da marca dos 11 metros?',['Escanteio','Pênalti','Lateral','Tiro de meta'],1],
+ ['Qual é um fundamento do futebol?',['Saque','Bloqueio','Passe','Cortada'],2]
+ ];
+
+ questions.sort(()=>Math.random()-.5);
+ questions=questions.slice(0,7);
+ let i=0,score=0;
+
+ function show(){
+  if(i>=questions.length){
+   $('content').innerHTML=`
+   <p class="result">🏆 Você acertou ${score} de 7!</p>
+   <p>${score>=5?'Grande atuação, Emanuel!':'Continue treinando, craque!'}</p>
+   <button onclick="quiz()">Jogar novamente</button>`;
+   finish(score*15+10);
+   return;
+  }
+
+  let q=questions[i];
+  $('content').innerHTML=`
+  <p>PERGUNTA ${i+1} DE 7</p>
+  <div class="question">${q[0]}</div>
+  <div class="answers">
+  ${q[1].map((a,j)=>`<button onclick="answer(${j})">${'ABCD'[j]}) ${a}</button>`).join('')}
+  </div>
+  <div id="feedback" class="feedback"></div>`;
+ }
+
+ window.answer=function(n){
+  let q=questions[i],correct=n===q[2];
+  if(correct)score++;
+  $('feedback').textContent=correct?'✅ Resposta correta!':'❌ Resposta incorreta! A correta era '+q[1][q[2]]+'.';
+  $('feedback').style.color=correct?'green':'red';
+  document.querySelectorAll('.answers button').forEach(b=>b.disabled=true);
+  let b=document.createElement('button');
+  b.textContent='Próxima pergunta';
+  b.onclick=()=>{i++;show()};
+  $('content').appendChild(b);
+ };
+ show();
+}
+
+// 2 - PÊNALTIS
+function penalty(){
+ setTitle('⚽ Craque dos Pênaltis');
+ let goals=0,kicks=0;
+
+ $('content').innerHTML=`
+ <p>Você tem cinco cobranças. Escolha o canto do gol!</p>
+ <div class="pitch" id="pitch">
+ <div class="goal"></div><div class="keeper">🧤</div>
+ <div class="ball" id="ball">⚽</div>
+ </div>
+ <button onclick="kick(0)">⬅️ Esquerda</button>
+ <button class="gold" onclick="kick(1)">⬆️ Meio</button>
+ <button onclick="kick(2)">➡️ Direita</button>
+ <p class="feedback" id="penInfo">Gols: 0 | Cobranças: 0/5</p>
+ <button class="dark" onclick="penalty()">Recomeçar</button>`;
+
+ window.kick=function(n){
+  if(kicks>=5)return;
+  let goalkeeper=Math.floor(Math.random()*3);
+  let ball=$('ball');
+  ball.style.left=['20%','calc(50% - 15px)','80%'][n];
+
+  if(n===goalkeeper){
+   $('penInfo').textContent='🧤 DEFENDEU! O goleiro pegou!';
+  }else{
+   goals++;
+   $('penInfo').textContent='⚽ GOOOOOL DO EMANUEL!';
+  }
+  kicks++;
+  $('penInfo').textContent+=` Gols: ${goals} | Cobranças: ${kicks}/5`;
+
+  if(kicks===5){
+   $('penInfo').textContent+=` | RESULTADO FINAL: ${goals}/5`;
+   finish(goals*20+10);
+  }
+ };
+}
+
+// 3 - MEMÓRIA
+function memory(){
+ setTitle('🃏 Memória do Futebol');
+
+ let icons=['⚽','🏆','🥅','👟','🧤','📣',
+            '⚽','🏆','🥅','👟','🧤','📣'];
+ icons.sort(()=>Math.random()-.5);
+
+ let first=null,locked=false,found=0,moves=0;
+
+ $('content').innerHTML=`
+ <p>Encontre os seis pares de figuras!</p>
+ <div id="board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:500px"></div>
+ <p id="memoryInfo">Jogadas: 0 | Pares: 0/6</p>`;
+
+ icons.forEach((icon,index)=>{
+  let b=document.createElement('button');
+  b.textContent='?';
+  b.style.height='65px';
+  b.style.fontSize='27px';
+  b.style.background='#292932';
+
+  b.onclick=()=>{
+   if(locked||b.disabled||b===first)return;
+   b.textContent=icon;
+   if(!first){first=b;return}
+   moves++;
+
+   if(first.textContent===b.textContent){
+    first.disabled=true;b.disabled=true;
+    first=null;found++;
+    $('memoryInfo').textContent=`Jogadas: ${moves} | Pares: ${found}/6`;
+    if(found===6){
+     $('memoryInfo').textContent+=' — VOCÊ VENCEU!';
+     finish(Math.max(20,120-moves*5));
+    }
+   }else{
+    locked=true;
+    let old=first;
+    first=null;
+    setTimeout(()=>{
+     old.textContent='?';b.textContent='?';
+     locked=false;
+    },750);
+    $('memoryInfo').textContent=`Jogadas: ${moves} | Pares: ${found}/6`;
+   }
+  };
+  $('board').appendChild(b);
+ });
+}
+
+// 4 - TÉCNICO
+function manager(){
+ setTitle('📋 Desafio do Técnico');
+
+ let positions=['Goleiro','Lateral-direito','Zagueiro','Zagueiro',
+ 'Lateral-esquerdo','Volante','Meia','Meia-atacante',
+ 'Ponta-direita','Centroavante','Ponta-esquerda'];
+
+ $('content').innerHTML=`
+ <p>Monte sua equipe titular. Escolha um perfil para cada posição.</p>
+ <div id="lineup" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">
+ ${positions.map(p=>`
+ <label><b>${p}</b>
+ <select style="display:block;width:100%;margin-top:5px">
+ <option value="">Escolher jogador</option>
+ <option>Técnico</option>
+ <option>Velocidade</option>
+ <option>Força</option>
+ <option>Visão de jogo</option>
+ </select></label>`).join('')}
+ </div>
+ <p><b>Estratégia:</b>
+ <select id="strategy">
+ <option>Equilibrada</option>
+ <option>Ofensiva</option>
+ <option>Defensiva</option>
+ <option>Pressão alta</option>
+ </select></p>
+ <button onclick="confirmTeam()">Confirmar escalação</button>
+ <p id="managerInfo" class="feedback"></p>`;
+
+ window.confirmTeam=function(){
+  let selected=[...$('lineup').querySelectorAll('select')].filter(s=>s.value);
+  if(selected.length<11){
+   $('managerInfo').textContent=`Faltam ${11-selected.length} posições!`;
+   return;
+  }
+  $('managerInfo').textContent='🏆 TIME CONFIRMADO! O Mister está pronto!';
+  finish(50);
+ };
+}
+
+// 5 - TRAVESSÃO
+function crossbar(){
+ setTitle('🎯 Acerta o Travessão');
+ let attempts=0,hits=0;
+
+ $('content').innerHTML=`
+ <p>Escolha a força do chute. Tente chegar o mais perto da força ideal!</p>
+ <h3>Força: <span id="power">50</span>%</h3>
+ <input id="strength" type="range" min="1" max="100" value="50"
+ style="width:100%" oninput="$('power').textContent=this.value">
+ <p id="shotInfo" class="feedback">Você terá cinco tentativas.</p>
+ <button onclick="shoot()">CHUTAR! ⚽</button>`;
+
+ window.shoot=function(){
+  if(attempts>=5)return;
+  let strength=Number($('strength').value);
+  let ideal=35+Math.floor(Math.random()*45);
+  let difference=Math.abs(strength-ideal);
+  attempts++;
+
+  if(difference<=5)hits++;
+
+  let message=difference<=5?'🎯 NO TRAVESSÃO! PERFEITO!'
+   :difference<16?'👏 Quase! Passou muito perto!'
+   :'😅 A bola foi para longe!';
+
+  $('shotInfo').textContent=message+` Tentativa ${attempts}/5.`;
+
+  if(attempts===5){
+   $('shotInfo').textContent+=` Acertos: ${hits}.`;
+   finish(hits*25+10);
+  }
+ };
+}
+
+// 6 - QUEM SOU EU?
+function guess(){
+ setTitle('🔎 Quem sou eu?');
+
+ let cards=[
+ ['Sou conhecido como Rei do Futebol e usei a camisa 10 do Brasil.',['Pelé','Zico','Romário','Ronaldo'],0],
+ ['Sou conhecido como Galinho de Quintino.',['Júnior','Zico','Adriano','Bebeto'],1],
+ ['Sou o atacante conhecido como Imperador e ídolo rubro-negro.',['Adriano','Kaká','Rivaldo','Robinho'],0],
+ ['Sou o estádio mais famoso do Rio de Janeiro.',['Mineirão','Morumbi','Maracanã','Arena da Baixada'],2],
+ ['Minha posição é proteger o gol e posso usar as mãos na minha área.',['Atacante','Zagueiro','Goleiro','Volante'],2]
+ ];
+
+ let current=cards[Math.floor(Math.random()*cards.length)];
+
+ $('content').innerHTML=`
+ <p>Leia a pista e descubra a resposta!</p>
+ <div class="question">"${current[0]}"</div>
+ <div class="answers">
+ ${current[1].map((a,i)=>`<button onclick="guessAnswer(${i})">${'ABCD'[i]}) ${a}</button>`).join('')}
+ </div>
+ <p id="guessInfo" class="feedback"></p>`;
+
+ window.guessAnswer=function(n){
+  let correct=n===current[2];
+  $('guessInfo').textContent=correct
+   ?'🏆 ACERTOU! Você conhece os craques!'
+   :'❌ A resposta correta era '+current[1][current[2]]+'.';
+
+  $('guessInfo').style.color=correct?'green':'red';
+  document.querySelectorAll('.answers button').forEach(b=>b.disabled=true);
+
+  if(correct)finish(25);
+
+  let b=document.createElement('button');
+  b.textContent='Nova pista';
+  b.onclick=guess;
+  $('content').appendChild(b);
+ };
+}
+update();
+</script>
+</body>
+</html>
